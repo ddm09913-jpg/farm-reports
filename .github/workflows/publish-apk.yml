@@ -1,0 +1,28 @@
+name: publish-apk
+on:
+  push:
+    paths:
+      - '.github/workflows/publish-apk.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and verify the APK
+        run: |
+          set -e
+          curl -sSL -o FarmReports-latest.apk 'https://drive.usercontent.google.com/download?id=10I2-nyykVh0f-9Gz4CWgAz5UqU8bmIFu&export=download&confirm=t'
+          ls -l FarmReports-latest.apk
+          sha256sum FarmReports-latest.apk
+          echo "edb20731ebadab2766233a570a0c395ac9cc82e7ac6a32b00211a623cfd73ed4  FarmReports-latest.apk" | sha256sum -c -
+      - name: Commit the APK
+        run: |
+          git config user.name 'Farm Reports Bot'
+          git config user.email 'ddm09913-jpg@users.noreply.github.com'
+          git add FarmReports-latest.apk
+          if git diff --cached --quiet; then echo 'no change'; exit 0; fi
+          git commit -m 'Publish release 2.65 APK (build 210)'
+          git push origin HEAD:main
